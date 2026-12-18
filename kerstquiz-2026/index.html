@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kerstquiz 2026 · De familie-editie</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F4EEE4;
+  --red: #8D242B;
+  --red-dark: #741D23;
+  --green: #234337;
+  --green-dark: #1B352B;
+  --green-number: #2C5345;
+  --ink: #202020;
+  --muted: #5F5952;
+  --line: #DCD3C5;
+  --paper: #FBF8F3;
+  /* Schaal: 1u = 1% van de breedte van een 16:9-beeld dat in het venster past */
+  --u: min(1vw, 1.7778vh);
+  --pad: calc(var(--u) * 5);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--cream); color: var(--ink);
+  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.screen { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: var(--pad); padding-top: calc(var(--pad) * 0.8); position: relative; }
+.screen--green { background: var(--green); color: var(--cream); }
+
+/* Knoppen */
+.btn {
+  border: 0; border-radius: calc(var(--u) * 0.9);
+  padding: calc(var(--u) * 1.25) calc(var(--u) * 2.6);
+  font-size: max(16px, calc(var(--u) * 1.75)); font-weight: 700; letter-spacing: .01em;
+  display: inline-flex; align-items: center; gap: calc(var(--u) * 1);
+}
+.btn--red { background: var(--red); color: var(--cream); }
+.btn--red:hover { background: var(--red-dark); }
+.btn--green { background: var(--green); color: var(--cream); }
+.btn--green:hover { background: var(--green-dark); }
+.btn--cream { background: var(--cream); color: var(--green); }
+.btn--ghost { background: transparent; color: var(--muted); padding-left: calc(var(--u) * 1.2); padding-right: calc(var(--u) * 1.2); }
+.screen--green .btn--ghost { color: #C9D3CC; }
+.btn--ghost:hover { color: var(--ink); }
+.screen--green .btn--ghost:hover { color: var(--cream); }
+.btn--small { font-size: max(14px, calc(var(--u) * 1.3)); padding: calc(var(--u) * 0.8) calc(var(--u) * 1.6); }
+.btn svg { width: 1em; height: 1em; }
+
+.fs {
+  position: fixed; top: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); z-index: 5;
+  width: max(36px, calc(var(--u) * 3.2)); height: max(36px, calc(var(--u) * 3.2));
+  border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+  display: grid; place-items: center;
+}
+.fs svg { width: 55%; height: 55%; }
+.fs:hover { color: var(--ink); }
+.on-green .fs { color: #C9D3CC; }
+.on-green .fs:hover { color: var(--cream); }
+
+/* ---------- Startscherm ---------- */
+.start { padding: 0; }
+.start__bar { height: calc(var(--u) * 0.9); min-height: 6px; background: var(--red); }
+.start__body { flex: 1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr); align-items: center; gap: var(--pad); padding: 0 var(--pad); min-height: 0; }
+.start__label { font-size: max(13px, calc(var(--u) * 1.3)); font-weight: 800; letter-spacing: .28em; color: var(--red); margin: 0 0 calc(var(--u) * 2.4); }
+.start__title { font-size: calc(var(--u) * 10.5); font-weight: 800; line-height: .9; letter-spacing: -.035em; margin: 0; }
+.start__year { font-size: calc(var(--u) * 10.5); font-weight: 800; line-height: .95; letter-spacing: -.035em; color: var(--green); margin: 0 0 calc(var(--u) * 3); }
+.start__tagline { font-size: max(17px, calc(var(--u) * 2.2)); color: var(--muted); font-weight: 500; margin: 0 0 calc(var(--u) * 4); }
+.start__actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); align-items: center; }
+.start__art { display: flex; justify-content: center; align-items: center; height: 100%; }
+.start__art svg { height: min(70vh, calc(var(--u) * 36)); width: auto; max-width: 100%; }
+
+/* ---------- Teams ---------- */
+.teams { max-width: calc(var(--u) * 70); width: 100%; margin: auto; }
+.kicker { font-size: max(13px, calc(var(--u) * 1.25)); font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: var(--red); margin: 0 0 calc(var(--u) * 1.2); }
+.screen--green .kicker { color: #C9D3CC; }
+.h1 { font-size: calc(var(--u) * 5); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: 0 0 calc(var(--u) * 3); }
+.teams__list { display: grid; gap: calc(var(--u) * 1); margin-bottom: calc(var(--u) * 2); }
+.teams__row { display: flex; gap: calc(var(--u) * 1); align-items: center; }
+.teams__row span { width: calc(var(--u) * 3); font-weight: 800; color: var(--muted); font-size: max(16px, calc(var(--u) * 1.8)); }
+.input {
+  flex: 1; min-width: 0; background: var(--paper); border: 2px solid var(--line); border-radius: calc(var(--u) * 0.9);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.5); font-size: max(17px, calc(var(--u) * 2)); font-weight: 600;
+}
+.input:focus { border-color: var(--green); outline: none; }
+.teams__foot { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--u) * 1.5); flex-wrap: wrap; margin-top: calc(var(--u) * 3); }
+.x { border: 0; background: transparent; color: var(--muted); font-size: max(20px, calc(var(--u) * 2.4)); width: calc(var(--u) * 4); min-width: 36px; }
+.x:hover { color: var(--red); }
+
+/* ---------- Ronde-intro ---------- */
+.round { justify-content: center; overflow: hidden; }
+.round__num {
+  position: absolute; right: calc(var(--u) * -2); bottom: calc(var(--u) * -14);
+  font-size: calc(var(--u) * 58); font-weight: 800; line-height: 1; letter-spacing: -.06em;
+  color: var(--green-number); user-select: none; pointer-events: none;
+}
+.round__content { position: relative; max-width: calc(var(--u) * 62); }
+.round__title { font-size: calc(var(--u) * 8.2); font-weight: 800; letter-spacing: -.035em; line-height: 1; margin: 0 0 calc(var(--u) * 2.5); }
+.round__meta { font-size: max(17px, calc(var(--u) * 2.2)); color: #C9D3CC; font-weight: 500; margin: 0 0 calc(var(--u) * 4); }
+.round__stand { margin: 0 0 calc(var(--u) * 4); display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 3); font-size: max(15px, calc(var(--u) * 1.7)); color: #C9D3CC; }
+.round__stand b { color: var(--cream); font-weight: 700; }
+
+/* ---------- Vraag / antwoord: kopregel ---------- */
+.top { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: calc(var(--u) * 2); padding-right: calc(var(--u) * 4); }
+.top__round { font-size: max(13px, calc(var(--u) * 1.35)); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--red); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top__count { font-size: max(14px, calc(var(--u) * 1.5)); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.progress { height: max(4px, calc(var(--u) * 0.4)); background: var(--line); border-radius: 99px; margin: calc(var(--u) * 1.2) 0 0; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+
+.q-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--u) * 3) 0 calc(var(--u) * 2); }
+.prompt { font-size: calc(var(--u) * 4.4); font-weight: 800; letter-spacing: -.025em; line-height: 1.12; margin: 0; max-width: calc(var(--u) * 82); text-wrap: balance; overflow-wrap: anywhere; }
+.prompt--long { font-size: calc(var(--u) * 3.6); }
+.prompt--small { font-size: calc(var(--u) * 3); }
+.q-kind { font-size: max(15px, calc(var(--u) * 1.7)); font-weight: 600; color: var(--muted); margin: calc(var(--u) * 1.6) 0 0; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); flex-wrap: wrap; }
+.foot__left { display: flex; align-items: center; gap: calc(var(--u) * 1.2); flex-wrap: wrap; }
+.pts {
+  display: inline-flex; align-items: baseline; gap: .35em; border: 2px solid var(--ink); border-radius: 99px;
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 1.6); font-size: max(15px, calc(var(--u) * 1.7)); font-weight: 700; white-space: nowrap;
+}
+.pts b { font-size: 1.25em; font-weight: 800; }
+.pts--finale { background: var(--red); border-color: var(--red); color: var(--cream); }
+
+/* Meerkeuze 2×2 */
+.mc { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 3.5); }
+.mc--long { grid-template-columns: 1fr; gap: calc(var(--u) * 1); margin-top: calc(var(--u) * 2.5); }
+.opt {
+  display: flex; align-items: center; gap: calc(var(--u) * 1.6); background: var(--paper); border: 2px solid var(--line);
+  border-radius: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.5) calc(var(--u) * 2);
+  font-size: calc(var(--u) * 2.5); font-weight: 600; line-height: 1.25; min-width: 0;
+}
+.mc--long .opt { font-size: calc(var(--u) * 1.75); font-weight: 500; padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6); }
+.opt__l {
+  flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--cream); font-weight: 800; font-size: .9em;
+}
+.mc--long .opt__l { font-size: 1.15em; }
+.opt__t { min-width: 0; overflow-wrap: anywhere; }
+.opt.is-right { border-color: var(--green); background: var(--green); color: var(--cream); }
+.opt.is-right .opt__l { background: var(--cream); color: var(--green); }
+.opt.is-dim { opacity: .45; }
+
+/* Beeldvraag */
+.q-body--media { flex-direction: row; align-items: center; gap: calc(var(--u) * 4); }
+.q-body--media .prompt { flex: 1 1 40%; font-size: calc(var(--u) * 3.6); }
+.media { flex: 1 1 55%; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.media img { max-width: 100%; height: min(64vh, calc(var(--u) * 36)); width: auto; object-fit: contain; display: block; }
+
+/* Muziek */
+.music { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: calc(var(--u) * 1.5); flex: 1; min-height: 0; }
+.music .prompt { text-align: center; }
+.play {
+  flex: none;
+  width: calc(var(--u) * 10); height: calc(var(--u) * 10); min-width: 88px; min-height: 88px; border-radius: 50%; border: 0;
+  background: var(--green); color: var(--cream); display: grid; place-items: center;
+}
+.play:hover { background: var(--green-dark); }
+.play svg { width: 40%; height: 40%; }
+.play svg.is-tri { transform: translateX(8%); }
+.play[disabled] { cursor: default; }
+.wave { flex: none; display: flex; align-items: center; gap: calc(var(--u) * 0.55); height: calc(var(--u) * 4); }
+.wave i { display: block; width: calc(var(--u) * 0.55); min-width: 3px; background: var(--line); border-radius: 99px; height: var(--h); }
+.is-playing .wave i { background: var(--green); animation: wave 1s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes wave { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.45); } }
+@media (prefers-reduced-motion: reduce) { .is-playing .wave i { animation: none; } }
+.music__info { font-size: max(15px, calc(var(--u) * 1.8)); color: var(--muted); font-weight: 600; margin: 0; }
+.music__status { font-size: max(14px, calc(var(--u) * 1.5)); color: var(--muted); min-height: 1.4em; margin: 0; }
+.music__error { color: var(--red); font-weight: 600; }
+.yt-host { position: fixed; left: 0; bottom: 0; width: 200px; height: 113px; opacity: 0; pointer-events: none; z-index: -1; }
+.yt-host iframe { width: 100%; height: 100%; border: 0; }
+
+/* ---------- Antwoordscherm ---------- */
+.ans { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.25fr 1fr; gap: calc(var(--u) * 5); padding: calc(var(--u) * 3) 0 calc(var(--u) * 2); }
+.ans__main { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.ans__q { font-size: max(15px, calc(var(--u) * 1.8)); color: var(--muted); font-weight: 600; margin: 0 0 calc(var(--u) * 2.4); line-height: 1.35; }
+.ans__label { font-size: max(13px, calc(var(--u) * 1.3)); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--green); margin: 0 0 calc(var(--u) * 1); }
+.ans__answer { font-size: calc(var(--u) * 6.2); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; color: var(--green); margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.ans__answer--long { font-size: calc(var(--u) * 2.6); line-height: 1.25; letter-spacing: -.01em; }
+.ans__artist { font-size: calc(var(--u) * 3.4); font-weight: 700; color: var(--ink); margin: calc(var(--u) * 1) 0 0; }
+.ans__note { font-size: max(16px, calc(var(--u) * 2)); line-height: 1.4; color: var(--ink); margin: calc(var(--u) * 2.4) 0 0; max-width: calc(var(--u) * 58); }
+.ans__thumb { margin-top: calc(var(--u) * 2.4); max-height: calc(var(--u) * 16); max-width: 100%; object-fit: contain; align-self: flex-start; }
+
+.score { background: var(--paper); border: 2px solid var(--line); border-radius: calc(var(--u) * 1.4); padding: calc(var(--u) * 2.2); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.score__head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 1); margin-bottom: calc(var(--u) * 1.4); }
+.score__title { font-size: max(15px, calc(var(--u) * 1.8)); font-weight: 800; margin: 0; }
+.score__hint { font-size: max(12px, calc(var(--u) * 1.2)); color: var(--muted); margin: 0; text-align: right; }
+.score__list { display: grid; gap: calc(var(--u) * 0.8); overflow: auto; min-height: 0; }
+.trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * 0.6) 0; border-bottom: 1px solid var(--line); }
+.trow:last-child { border-bottom: 0; }
+.trow__name { font-size: max(15px, calc(var(--u) * 1.8)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow__total { font-size: max(12px, calc(var(--u) * 1.25)); color: var(--muted); font-weight: 600; display: block; }
+.trow__ctl { display: flex; gap: calc(var(--u) * 0.6); align-items: center; }
+.chip {
+  border: 2px solid var(--line); background: var(--cream); border-radius: 99px; white-space: nowrap;
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.3); font-size: max(14px, calc(var(--u) * 1.5)); font-weight: 700; color: var(--muted);
+}
+.chip:hover { border-color: var(--green); color: var(--green); }
+.chip.is-on { background: var(--green); border-color: var(--green); color: var(--cream); }
+.guess { width: calc(var(--u) * 10); min-width: 80px; text-align: right; padding: calc(var(--u) * 0.6) calc(var(--u) * 1); font-size: max(15px, calc(var(--u) * 1.7)); }
+.diff { font-size: max(12px, calc(var(--u) * 1.25)); color: var(--muted); font-weight: 600; min-width: 4.5em; text-align: right; }
+.diff.is-win { color: var(--green); font-weight: 800; }
+
+/* ---------- Eindscherm ---------- */
+.end { display: grid; grid-template-columns: 1.1fr 1fr; gap: calc(var(--u) * 6); align-items: center; flex: 1; min-height: 0; }
+.end__winner { font-size: calc(var(--u) * 8.5); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 0 0 calc(var(--u) * 2); overflow-wrap: anywhere; }
+.end__pts { font-size: max(18px, calc(var(--u) * 2.6)); color: #C9D3CC; font-weight: 600; margin: 0; }
+.end__pts b { color: var(--cream); }
+.rank { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 0.6); }
+.rank li { display: grid; grid-template-columns: calc(var(--u) * 4) minmax(0, 1fr) auto; align-items: baseline; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.1) 0; border-bottom: 1px solid var(--green-number); font-size: calc(var(--u) * 2.4); font-weight: 600; }
+.rank li span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank li:first-child { font-weight: 800; }
+.rank__n { color: #C9D3CC; font-variant-numeric: tabular-nums; }
+.rank__s { font-variant-numeric: tabular-nums; font-weight: 800; }
+.end__foot { display: flex; gap: calc(var(--u) * 1.4); justify-content: space-between; flex-wrap: wrap; }
+.dialog-back { position: fixed; inset: 0; background: rgba(32,32,32,.45); display: grid; place-items: center; z-index: 10; padding: 16px; }
+.dialog { background: var(--cream); color: var(--ink); border-radius: 16px; padding: 24px; max-width: 440px; width: 100%; }
+.dialog p { font-size: 18px; font-weight: 600; margin: 0 0 20px; line-height: 1.4; }
+.dialog div { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ---------- Mobiel / staand ---------- */
+@media (max-aspect-ratio: 4/3), (max-width: 760px) {
+  :root { --u: min(1.6vw, 1.15vh); --pad: 18px; }
+  body { overflow: auto; }
+  #app { position: static; min-height: 100%; }
+  .screen { min-height: 100dvh; padding: 18px 16px 20px; }
+  .start__body { grid-template-columns: 1fr; padding: 24px 16px; gap: 24px; }
+  .start__title, .start__year { font-size: clamp(56px, 18vw, 120px); }
+  .start__art svg { height: 34vh; }
+  .h1 { font-size: clamp(30px, 8vw, 48px); }
+  .round__title { font-size: clamp(40px, 11vw, 72px); }
+  .round__num { font-size: 70vw; bottom: -8vw; }
+  .prompt, .prompt--long, .q-body--media .prompt { font-size: clamp(24px, 6.4vw, 40px); }
+  .prompt--small { font-size: clamp(20px, 5.2vw, 32px); }
+  .mc { grid-template-columns: 1fr; gap: 10px; }
+  .opt { font-size: clamp(17px, 4.6vw, 24px); padding: 12px 14px; }
+  .mc--long .opt { font-size: 16px; }
+  .q-body { justify-content: flex-start; padding-top: 24px; }
+  .q-body--media { flex-direction: column; align-items: stretch; }
+  .media { height: auto; max-height: 52vh; }
+  .media img { height: auto; max-height: 52vh; }
+  .ans { grid-template-columns: 1fr; gap: 24px; }
+  .ans__answer { font-size: clamp(34px, 10vw, 64px); }
+  .ans__answer--long { font-size: clamp(18px, 4.8vw, 24px); }
+  .ans__artist { font-size: clamp(22px, 6vw, 32px); }
+  .end { grid-template-columns: 1fr; gap: 28px; }
+  .end__winner { font-size: clamp(44px, 13vw, 88px); }
+  .rank li { font-size: clamp(18px, 5vw, 26px); }
+  .play { width: 120px; height: 120px; }
+  .wave { height: 44px; }
+  .top { padding-right: 44px; }
+}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div class="yt-host" id="yt-host" aria-hidden="true"></div>
+<script>
+(() => {
+  'use strict';
+  const app = document.getElementById('app');
+  const PW_KEY = 'kerstquiz-2026-toegang';
+
+  /* ---------- Toegang: de quizinhoud staat versleuteld in data.enc.json ---------- */
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function decrypt(pw) {
+    const res = await fetch('data.enc.json', { cache: 'no-store' });
+    const box = await res.json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.salt), iterations: box.iter, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, key, b64(box.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  function lockScreen(msg) {
+    app.innerHTML = `<section class="screen start"><div class="start__bar"></div>
+      <form class="teams" id="lock" autocomplete="off">
+        <p class="kicker">Privéquiz</p>
+        <h1 class="h1">Kerstquiz 2026</h1>
+        <p class="start__tagline" style="margin-bottom:24px">Voer het wachtwoord in om de quiz te openen.</p>
+        <div class="teams__row"><input class="input" id="pw" type="password" aria-label="Wachtwoord" placeholder="Wachtwoord" autocomplete="current-password"></div>
+        <p id="lock-msg" style="color:var(--red);font-weight:600;min-height:1.4em;margin:12px 0 0">${msg || ''}</p>
+        <div class="teams__foot"><span></span><button class="btn btn--red" type="submit">Openen</button></div>
+      </form></section>`;
+    const pw = document.getElementById('pw'); pw.focus();
+    document.getElementById('lock').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.getElementById('lock-msg').textContent = 'Openen…';
+      try { const data = await decrypt(pw.value); try { localStorage.setItem(PW_KEY, pw.value); } catch (x) { /* */ } boot(data); }
+      catch (x) { document.getElementById('lock-msg').textContent = 'Dat wachtwoord klopt niet.'; pw.select(); }
+    });
+  }
+  let saved = null; try { saved = localStorage.getItem(PW_KEY); } catch (e) { /* */ }
+  if (saved) decrypt(saved).then(boot, () => lockScreen()); else lockScreen();
+
+  function boot(data) {
+  const Q = data.quiz;
+  // Afbeeldingen zitten versleuteld in het pakket en worden als data-URL getoond.
+  Q.rounds.forEach((r) => r.questions.forEach((q) => { if (q.image && data.media[q.image]) q.image = data.media[q.image]; }));
+
+  /* ---------- Vlakke vragenlijst ---------- */
+  const flat = [];
+  Q.rounds.forEach((r, ri) => r.questions.forEach((q, qi) => flat.push({ q, ri, qi })));
+  const TOTAL = flat.length;
+  const maxOf = (q) => q.points + (q.bonus || 0);
+  const MAX = flat.reduce((s, f) => s + maxOf(f.q), 0);
+  const roundMax = (ri) => Q.rounds[ri].questions.reduce((s, q) => s + maxOf(q), 0);
+
+  /* ---------- Toestand (blijft bewaard bij verversen) ---------- */
+  const fresh = () => ({ screen: 'start', teams: [], idx: 0, awards: {}, guesses: {} });
+  let S = load();
+  function load() {
+    try {
+      const raw = localStorage.getItem(Q.storageKey);
+      if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.teams)) return Object.assign(fresh(), s); }
+    } catch (e) { /* geen opslag beschikbaar */ }
+    return fresh();
+  }
+  function save() { try { localStorage.setItem(Q.storageKey, JSON.stringify(S)); } catch (e) { /* */ } }
+  const hasProgress = () => S.teams.length > 0 && (!!S.pending || S.screen !== 'start');
+
+  /* ---------- Punten ---------- */
+  // awards[vraag-id][team-id] = { main, bonus }. Per vraag opgeslagen, dus heen en terug
+  // navigeren of opnieuw klikken kan nooit dubbel tellen.
+  const award = (qid, tid) => (S.awards[qid] && S.awards[qid][tid]) || { main: 0, bonus: 0 };
+  function setAward(qid, tid, part, value) {
+    S.awards[qid] = S.awards[qid] || {};
+    const cur = award(qid, tid);
+    S.awards[qid][tid] = Object.assign({}, cur, { [part]: value });
+  }
+  function teamTotal(tid, uptoIdx = TOTAL - 1) {
+    let t = 0;
+    for (let i = 0; i <= uptoIdx; i++) { const a = award(flat[i].q.id, tid); t += (a.main || 0) + (a.bonus || 0); }
+    return t;
+  }
+  function standings(uptoIdx) {
+    return S.teams.map((t, i) => ({ t, i, s: teamTotal(t.id, uptoIdx) }))
+      .sort((a, b) => b.s - a.s || a.i - b.i);
+  }
+  // Schatting: kleinste absolute afwijking wint; bij gelijke afwijking krijgen alle teams de punten.
+  function scoreEstimate(q) {
+    const g = S.guesses[q.id] || {};
+    const valid = S.teams.filter((t) => g[t.id] !== undefined && g[t.id] !== '' && isFinite(Number(g[t.id])));
+    const diffs = valid.map((t) => Math.abs(Number(g[t.id]) - q.value));
+    const best = diffs.length ? Math.min(...diffs) : null;
+    S.teams.forEach((t) => {
+      const k = valid.indexOf(t);
+      setAward(q.id, t.id, 'main', k >= 0 && diffs[k] === best ? q.points : 0);
+    });
+  }
+
+  /* ---------- Navigatie ---------- */
+  const cur = () => flat[S.idx];
+  const firstOfRound = (idx) => flat[idx].qi === 0;
+  const lastOfRound = (idx) => flat[idx].qi === Q.rounds[flat[idx].ri].questions.length - 1;
+  function go(screen, idx = S.idx) { S.screen = screen; S.idx = idx; save(); render(); }
+  function next() {
+    switch (S.screen) {
+      case 'start': return go('teams', 0);
+      case 'teams': return commitTeams() && go('round', 0);
+      case 'round': return go('question');
+      case 'question': return go('answer');
+      case 'answer':
+        if (S.idx === TOTAL - 1) return go('end');
+        return go(lastOfRound(S.idx) ? 'round' : 'question', S.idx + 1);
+      default: return undefined;
+    }
+  }
+  function back() {
+    switch (S.screen) {
+      case 'teams': return go('start');
+      case 'round': return S.idx === 0 ? go('teams', 0) : go('answer', S.idx - 1);
+      case 'question': return firstOfRound(S.idx) ? go('round') : go('answer', S.idx - 1);
+      case 'answer': return go('question');
+      case 'end': return go('answer', TOTAL - 1);
+      default: return undefined;
+    }
+  }
+
+  /* ---------- Hulpjes ---------- */
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ICON = {
+    fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    play: '<svg class="is-tri" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+    eq: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="3.4" height="10" rx="1.2"/><rect x="10.3" y="5" width="3.4" height="14" rx="1.2"/><rect x="16.6" y="11" width="3.4" height="8" rx="1.2"/></svg>',
+  };
+  const ptsLabel = (q) => q.finale
+    ? `<span class="pts pts--finale">Finale · <b>${q.points}</b> punten</span>`
+    : q.bonus
+      ? `<span class="pts"><b>${q.points}</b> punten + <b>${q.bonus}</b> bonuspunt</span>`
+      : `<span class="pts"><b>${q.points}</b> ${q.points === 1 ? 'punt' : 'punten'}</span>`;
+  const promptClass = (q) => q.prompt.length > 120 ? 'prompt prompt--small' : q.prompt.length > 80 ? 'prompt prompt--long' : 'prompt';
+  const top = (f) => `
+    <div class="top"><div class="top__round">Ronde ${f.ri + 1} · ${esc(Q.rounds[f.ri].title)}</div>
+      <div class="top__count">Vraag ${S.idx + 1} van ${TOTAL}</div></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${S.idx + 1}"><i style="width:${((S.idx + 1) / TOTAL) * 100}%"></i></div>`;
+  const fsBtn = `<button class="fs" data-act="fs" aria-label="Volledig scherm" title="Volledig scherm (F)">${ICON.fs}</button>`;
+
+  /* ---------- Schermen ---------- */
+  function vStart() {
+    const resume = hasProgress();
+    return `<section class="screen start">
+      <div class="start__bar"></div>
+      <div class="start__body">
+        <div>
+          <p class="start__label">${esc(Q.edition.toUpperCase())}</p>
+          <h1 class="start__title">${esc(Q.title.toUpperCase())}</h1>
+          <p class="start__year">${esc(Q.year)}</p>
+          <p class="start__tagline">${esc(Q.tagline)}</p>
+          <div class="start__actions">
+            ${resume
+              ? `<button class="btn btn--red" data-act="resume" >Verder met de quiz ${ICON.right}</button>
+                 <button class="btn btn--ghost" data-act="reset">Opnieuw beginnen</button>`
+              : `<button class="btn btn--red" data-act="next" >Start de quiz ${ICON.right}</button>`}
+          </div>
+        </div>
+        <div class="start__art" aria-hidden="true">${tree()}</div>
+      </div>
+    </section>`;
+  }
+  function tree() {
+    return `<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+      <path d="M120 22 L127 37 L143 38 L131 48 L135 64 L120 55 L105 64 L109 48 L97 38 L113 37 Z" fill="#8D242B"/>
+      <path d="M120 66 L164 128 L76 128 Z" fill="#234337"/>
+      <path d="M120 104 L182 186 L58 186 Z" fill="#234337"/>
+      <path d="M120 150 L204 258 L36 258 Z" fill="#234337"/>
+      <rect x="108" y="258" width="24" height="34" fill="#202020"/>
+      <circle cx="100" cy="150" r="5" fill="#F4EEE4"/><circle cx="142" cy="206" r="5" fill="#F4EEE4"/>
+      <circle cx="96" cy="232" r="5" fill="#8D242B"/><circle cx="136" cy="118" r="4" fill="#8D242B"/>
+    </svg>`;
+  }
+  function vTeams() {
+    const rows = (S.draft || ['', '']).map((n, i) => `
+      <div class="teams__row"><span>${i + 1}</span>
+        <input class="input" data-team="${i}" value="${esc(n)}" placeholder="Naam van team ${i + 1}" maxlength="40" aria-label="Team ${i + 1}">
+        ${(S.draft || []).length > 1 ? `<button class="x" data-act="delteam" data-i="${i}" aria-label="Team ${i + 1} verwijderen">×</button>` : ''}
+      </div>`).join('');
+    return `<section class="screen">
+      ${fsBtn}
+      <div class="teams">
+        <p class="kicker">Voorbereiding</p>
+        <h1 class="h1">Welke teams doen er mee?</h1>
+        <div class="teams__list">${rows}</div>
+        <button class="btn btn--ghost btn--small" data-act="addteam">+ Team toevoegen</button>
+        <p class="team-error" id="team-error" style="color:var(--red);font-weight:600;min-height:1.4em;margin:12px 0 0"></p>
+        <div class="teams__foot">
+          <button class="btn btn--ghost" data-act="back">${ICON.left} Terug</button>
+          <button class="btn btn--red" data-act="next">Naar ronde 1 ${ICON.right}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  function vRound() {
+    const f = cur(); const r = Q.rounds[f.ri];
+    const showStand = S.idx > 0 && S.teams.length;
+    const stand = showStand ? standings(S.idx - 1).map((x) => `<span>${esc(x.t.name)} <b>${x.s}</b></span>`).join('') : '';
+    return `<section class="screen screen--green round on-green">
+      ${fsBtn}
+      <div class="round__num" aria-hidden="true">${f.ri + 1}</div>
+      <div class="round__content">
+        <p class="kicker">Ronde ${f.ri + 1} van ${Q.rounds.length}</p>
+        <h1 class="round__title">${esc(r.title)}</h1>
+        <p class="round__meta">${r.questions.length} vragen · maximaal ${roundMax(f.ri)} punten</p>
+        ${showStand ? `<div class="round__stand" aria-label="Tussenstand">${stand}</div>` : ''}
+        <div class="start__actions">
+          <button class="btn btn--cream" data-act="next" >${S.idx === 0 ? 'Eerste vraag' : 'Start ronde'} ${ICON.right}</button>
+          <button class="btn btn--ghost" data-act="back">${ICON.left} Terug</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  function vQuestion() {
+    const f = cur(); const q = f.q;
+    let body;
+    if (q.type === 'mc') {
+      const long = q.long || Object.values(q.options).some((t) => t.length > 60);
+      body = `<div class="q-body"><h1 class="${promptClass(q)}">${esc(q.prompt)}</h1>
+        <div class="mc ${long ? 'mc--long' : ''}">${Object.entries(q.options).map(([k, t]) =>
+          `<div class="opt"><span class="opt__l">${k}</span><span class="opt__t">${esc(t)}</span></div>`).join('')}</div></div>`;
+    } else if (q.type === 'beeld') {
+      body = `<div class="q-body q-body--media"><h1 class="prompt">${esc(q.prompt)}</h1>
+        <div class="media"><img src="${esc(q.image)}" alt=""></div></div>`;
+    } else if (q.type === 'muziek') {
+      body = `<div class="q-body"><div class="music" id="music">
+        <h1 class="prompt">${esc(q.prompt)}</h1>
+        <button class="play" data-act="play" aria-label="Fragment afspelen">${ICON.play}</button>
+        <div class="wave" aria-hidden="true">${waveBars()}</div>
+        <p class="music__info">${q.points} punten voor de titel · ${q.bonus} bonuspunt voor de artiest</p>
+        <p class="music__status" id="music-status">Fragment van ${q.duration} seconden</p>
+        <button class="btn btn--ghost btn--small" data-act="play">${ICON.replay} Opnieuw afspelen</button>
+      </div></div>`;
+    } else {
+      body = `<div class="q-body"><h1 class="${promptClass(q)}">${esc(q.prompt)}</h1>
+        ${q.type === 'schatting' ? `<p class="q-kind">Schattingsvraag · het team dat het dichtst bij zit, wint${q.points > 1 ? ' de punten' : ''}</p>` : ''}</div>`;
+    }
+    return `<section class="screen">
+      ${fsBtn}${top(f)}${body}
+      <div class="foot">
+        <div class="foot__left">${ptsLabel(q)}</div>
+        <div class="foot__left">
+          <button class="btn btn--ghost" data-act="back">${ICON.left} Terug</button>
+          <button class="btn btn--green" data-act="next">Onthul antwoord</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  function waveBars() {
+    const h = [28, 46, 64, 40, 82, 56, 100, 72, 48, 88, 60, 36, 70, 92, 54, 38, 66, 44, 30];
+    return h.map((v, i) => `<i style="--h:${v}%;--d:${(i % 7) * -0.13}s"></i>`).join('');
+  }
+  function vAnswer() {
+    const f = cur(); const q = f.q;
+    let main;
+    if (q.type === 'mc') {
+      const long = q.long || Object.values(q.options).some((t) => t.length > 60);
+      main = `<p class="ans__label">Het juiste antwoord</p>
+        <p class="ans__answer ${long ? 'ans__answer--long' : ''}">${long ? '' : `${q.correct}. `}${esc(long ? `${q.correct}. ${q.options[q.correct]}` : q.options[q.correct])}</p>`;
+    } else if (q.type === 'muziek') {
+      main = `<p class="ans__label">Titel</p><p class="ans__answer">${esc(q.answer)}</p>
+        <p class="ans__label" style="margin-top:calc(var(--u)*2.2)">Artiest</p><p class="ans__artist">${esc(q.artist)}</p>`;
+    } else {
+      main = `<p class="ans__label">Het juiste antwoord</p><p class="ans__answer">${esc(q.answer)}</p>`;
+    }
+    const thumb = q.type === 'beeld' ? `<img class="ans__thumb" src="${esc(q.image)}" alt="">` : '';
+    const nextLabel = S.idx === TOTAL - 1 ? 'Naar de uitslag' : lastOfRound(S.idx) ? 'Volgende ronde' : 'Volgende vraag';
+    return `<section class="screen">
+      ${fsBtn}${top(f)}
+      <div class="ans">
+        <div class="ans__main">
+          <p class="ans__q">${esc(q.prompt)}</p>
+          ${main}
+          ${q.note ? `<p class="ans__note">${esc(q.note)}</p>` : ''}
+          ${thumb}
+        </div>
+        ${scorePanel(q)}
+      </div>
+      <div class="foot">
+        <div class="foot__left">${ptsLabel(q)}</div>
+        <div class="foot__left">
+          <button class="btn btn--ghost" data-act="back">${ICON.left} Terug</button>
+          <button class="btn btn--red" data-act="next">${nextLabel} ${ICON.right}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  function scorePanel(q) {
+    if (!S.teams.length) return '<div></div>';
+    let hint, rows;
+    if (q.type === 'schatting') {
+      hint = 'Vul de schattingen in. Het dichtstbij wint.';
+      const g = S.guesses[q.id] || {};
+      rows = S.teams.map((t) => {
+        const a = award(q.id, t.id); const v = g[t.id] ?? '';
+        const d = v !== '' && isFinite(Number(v)) ? Math.abs(Number(v) - q.value) : null;
+        return `<div class="trow"><div><span class="trow__name">${esc(t.name)}</span><span class="trow__total">${teamTotal(t.id)} punten totaal</span></div>
+          <div class="trow__ctl">
+            <span class="diff ${a.main ? 'is-win' : ''}" data-diff="${t.id}">${d === null ? '' : a.main ? `+${a.main}` : `${fmt(d)} ernaast`}</span>
+            <input class="input guess" inputmode="decimal" data-guess="${t.id}" value="${esc(v)}" placeholder="…" aria-label="Schatting ${esc(t.name)}">
+          </div></div>`;
+      }).join('');
+    } else if (q.type === 'muziek') {
+      hint = 'Titel en artiest apart toekennen.';
+      rows = S.teams.map((t) => {
+        const a = award(q.id, t.id);
+        return `<div class="trow"><div><span class="trow__name">${esc(t.name)}</span><span class="trow__total">${teamTotal(t.id)} punten totaal</span></div>
+          <div class="trow__ctl">
+            <button class="chip ${a.main ? 'is-on' : ''}" data-act="award" data-t="${t.id}" data-part="main" aria-pressed="${!!a.main}">Titel +${q.points}</button>
+            <button class="chip ${a.bonus ? 'is-on' : ''}" data-act="award" data-t="${t.id}" data-part="bonus" aria-pressed="${!!a.bonus}">Artiest +${q.bonus}</button>
+          </div></div>`;
+      }).join('');
+    } else {
+      hint = 'Tik op de teams met het goede antwoord.';
+      rows = S.teams.map((t) => {
+        const a = award(q.id, t.id);
+        return `<div class="trow"><div><span class="trow__name">${esc(t.name)}</span><span class="trow__total">${teamTotal(t.id)} punten totaal</span></div>
+          <div class="trow__ctl"><button class="chip ${a.main ? 'is-on' : ''}" data-act="award" data-t="${t.id}" data-part="main" aria-pressed="${!!a.main}">${a.main ? 'Goed' : 'Goed?'} +${q.points}</button></div></div>`;
+      }).join('');
+    }
+    return `<aside class="score" aria-label="Punten toekennen">
+      <div class="score__head"><p class="score__title">Punten</p><p class="score__hint">${hint}</p></div>
+      <div class="score__list">${rows}</div></aside>`;
+  }
+  const fmt = (n) => Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100).replace('.', ',');
+  function vEnd() {
+    const st = standings();
+    const top1 = st.length ? st[0].s : 0;
+    const winners = st.filter((x) => x.s === top1);
+    const rank = st.map((x) => `<li><span class="rank__n">${st.findIndex((y) => y.s === x.s) + 1}</span><span>${esc(x.t.name)}</span><span class="rank__s">${x.s}</span></li>`).join('');
+    return `<section class="screen screen--green on-green">
+      ${fsBtn}
+      <div class="end">
+        <div>
+          <p class="kicker">${winners.length > 1 ? 'Gedeelde winst' : 'De winnaar'}</p>
+          <h1 class="end__winner">${winners.map((w) => esc(w.t.name)).join(' & ') || '—'}</h1>
+          <p class="end__pts"><b>${top1}</b> van de ${MAX} punten</p>
+        </div>
+        <div><p class="kicker">Eindstand</p><ol class="rank">${rank}</ol></div>
+      </div>
+      <div class="end__foot">
+        <button class="btn btn--ghost" data-act="back">${ICON.left} Terug</button>
+        <button class="btn btn--ghost" data-act="reset">Nieuwe quiz</button>
+      </div>
+    </section>`;
+  }
+
+  /* ---------- YouTube-fragment (zelfde aanpak als de karaokequiz) ---------- */
+  let ytLoading = null;
+  function loadYouTube() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (ytLoading) return ytLoading;
+    ytLoading = new Promise((resolve, reject) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(window.YT); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+      s.onerror = () => { ytLoading = null; reject(new Error('yt')); };
+      document.head.appendChild(s);
+      setTimeout(() => reject(new Error('yt-timeout')), 9000);
+    });
+    return ytLoading;
+  }
+  let clip = null;
+  function stopClip() { if (clip) { clip.destroy(); clip = null; } }
+  function makeClip(q) {
+    const host = document.getElementById('yt-host');
+    host.innerHTML = '';
+    const el = document.createElement('div'); host.appendChild(el);
+    const end = q.start + q.duration;
+    const c = { q, player: null, ready: false, timer: null, failed: false, fallback: false, wantPlay: false, dead: false };
+    const status = (t, err) => { const s = document.getElementById('music-status'); if (s) { s.textContent = t; s.classList.toggle('music__error', !!err); } };
+    const setPlaying = (on) => { const m = document.getElementById('music'); if (m) m.classList.toggle('is-playing', on); };
+    function halt() {
+      clearInterval(c.timer); c.timer = null; setPlaying(false);
+      if (c.player && c.ready) { try { c.player.pauseVideo(); c.player.seekTo(q.start, true); } catch (e) { /* */ } }
+      if (c.fallback) host.innerHTML = '';
+      if (!c.failed) status('Nog een keer? Klik op Opnieuw afspelen.');
+    }
+    function watch() {
+      clearInterval(c.timer);
+      const started = Date.now();
+      c.timer = setInterval(() => {
+        let t = null;
+        try { t = c.player && c.ready ? c.player.getCurrentTime() : null; } catch (e) { /* */ }
+        // Stop op de ingestelde fragmentduur; vangnet voor als de tijd niet uitleesbaar is.
+        if ((t !== null && t >= end) || Date.now() - started > (q.duration + 6) * 1000) halt();
+      }, 60);
+    }
+    c.play = () => {
+      if (c.failed) return;
+      c.wantPlay = true;
+      if (c.fallback) {
+        host.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(q.youtube)}?autoplay=1&controls=0&rel=0&playsinline=1&start=${Math.floor(q.start)}&end=${Math.ceil(end)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="Muziekfragment"></iframe>`;
+        setPlaying(true); status('Luister goed…');
+        clearInterval(c.timer); c.timer = setTimeout(halt, (q.duration + 1.2) * 1000);
+        return;
+      }
+      if (!c.ready) { status('Fragment laden…'); return; }
+      try { c.player.seekTo(q.start, true); c.player.playVideo(); } catch (e) { /* */ }
+      status('Luister goed…'); setPlaying(true); watch();
+    };
+    c.destroy = () => {
+      c.dead = true; clearInterval(c.timer); clearTimeout(c.timer);
+      try { if (c.player) c.player.destroy(); } catch (e) { /* */ }
+      host.innerHTML = '';
+    };
+    loadYouTube().then((YT) => {
+      if (c.dead) return;
+      c.player = new YT.Player(el, {
+        width: '200', height: '113', videoId: q.youtube,
+        playerVars: { start: Math.floor(q.start), end: Math.ceil(end), controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1 },
+        events: {
+          onReady: () => {
+            c.ready = true;
+            try { c.player.unMute(); c.player.setVolume(100); } catch (e) { /* */ }
+            if (c.wantPlay) c.play(); else status(`Fragment van ${q.duration} seconden`);
+          },
+          onStateChange: (e) => {
+            if (e.data === 0) halt(); // einde bereikt
+          },
+          onError: (e) => {
+            c.failed = true; setPlaying(false);
+            status(e.data === 101 || e.data === 150
+              ? 'Deze video mag niet buiten YouTube worden afgespeeld. Kies een andere video in quiz-data.js.'
+              : e.data === 100 ? 'Deze video bestaat niet (meer). Pas het id aan in quiz-data.js.'
+                : 'YouTube kon dit fragment niet afspelen.', true);
+          },
+        },
+      });
+    }).catch(() => { if (!c.dead) { c.fallback = true; if (c.wantPlay) c.play(); } });
+    return c;
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    stopClip();
+    const v = { start: vStart, teams: vTeams, round: vRound, question: vQuestion, answer: vAnswer, end: vEnd }[S.screen] || vStart;
+    app.innerHTML = v();
+    document.body.style.background = (S.screen === 'round' || S.screen === 'end') ? 'var(--green)' : 'var(--cream)';
+    document.title = S.screen === 'start' ? 'Kerstquiz 2026 · De familie-editie' : `Kerstquiz 2026 · ${S.screen === 'end' ? 'Uitslag' : `Vraag ${S.idx + 1}`}`;
+    if (S.screen === 'question' && cur().q.type === 'muziek') clip = makeClip(cur().q);
+    const af = app.querySelector('[autofocus]'); if (af) af.focus({ preventScroll: true });
+  }
+
+  function commitTeams() {
+    const names = (S.draft || []).map((n) => n.trim()).filter(Boolean);
+    if (!names.length) { const e = document.getElementById('team-error'); if (e) e.textContent = 'Vul minstens één teamnaam in.'; return false; }
+    // Bestaande teams behouden hun id (en dus hun punten) als de naam gelijk blijft.
+    S.teams = names.map((n, i) => {
+      const same = S.teams.find((t) => t.name === n);
+      return same || { id: `t${Date.now().toString(36)}${i}`, name: n };
+    });
+    delete S.draft;
+    return true;
+  }
+  function resume() { const to = S.pending || 'round'; delete S.pending; if (to === 'teams') openTeams(); go(to); }
+  function openTeams() { S.draft = S.teams.length ? S.teams.map((t) => t.name) : ['', '']; }
+
+  function confirmBox(text, okLabel) {
+    return new Promise((resolve) => {
+      const d = document.createElement('div'); d.className = 'dialog-back';
+      d.innerHTML = `<div class="dialog" role="dialog" aria-modal="true"><p>${esc(text)}</p><div>
+        <button class="btn btn--ghost btn--small" data-c="0">Annuleren</button>
+        <button class="btn btn--red btn--small" data-c="1">${esc(okLabel)}</button></div></div>`;
+      document.body.appendChild(d);
+      d.querySelector('[data-c="1"]').focus();
+      d.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-c]'); if (!b && e.target !== d) return;
+        d.remove(); resolve(!!b && b.dataset.c === '1');
+      });
+    });
+  }
+
+  function toggleFs() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement) { (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); }
+    else { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+  }
+
+  app.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'fs') return toggleFs();
+    if (act === 'next') {
+      if (S.screen === 'start') openTeams();
+      return next();
+    }
+    if (act === 'resume') return resume();
+    if (act === 'back') { if (S.screen === 'round' && S.idx === 0) openTeams(); return back(); }
+    if (act === 'reset') {
+      if (!(await confirmBox('Alle teams en punten wissen en een nieuwe quiz beginnen?', 'Nieuwe quiz'))) return;
+      S = fresh(); save(); return render();
+    }
+    if (act === 'addteam') { S.draft.push(''); render(); const i = app.querySelectorAll('[data-team]'); i[i.length - 1].focus(); return; }
+    if (act === 'delteam') { S.draft.splice(Number(b.dataset.i), 1); return render(); }
+    if (act === 'award') {
+      const q = cur().q; const part = b.dataset.part; const tid = b.dataset.t;
+      const has = award(q.id, tid)[part];
+      setAward(q.id, tid, part, has ? 0 : (part === 'bonus' ? q.bonus : q.points));
+      save(); return render();
+    }
+    if (act === 'play') { if (clip) clip.play(); }
+  });
+  app.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset.team !== undefined) { S.draft[Number(t.dataset.team)] = t.value; return; }
+    if (t.dataset.guess !== undefined) {
+      const q = cur().q;
+      S.guesses[q.id] = S.guesses[q.id] || {};
+      S.guesses[q.id][t.dataset.guess] = t.value.trim().replace(',', '.');
+      scoreEstimate(q); save();
+      // Alleen de uitslagregels bijwerken, zodat het invoerveld de focus houdt.
+      S.teams.forEach((tm) => {
+        const el = app.querySelector(`[data-diff="${tm.id}"]`); if (!el) return;
+        const v = S.guesses[q.id][tm.id]; const a = award(q.id, tm.id);
+        const d = v !== undefined && v !== '' && isFinite(Number(v)) ? Math.abs(Number(v) - q.value) : null;
+        el.textContent = d === null ? '' : a.main ? `+${a.main}` : `${fmt(d)} ernaast`;
+        el.classList.toggle('is-win', !!a.main);
+        const tot = el.closest('.trow').querySelector('.trow__total'); if (tot) tot.textContent = `${teamTotal(tm.id)} punten totaal`;
+      });
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('.dialog-back')) return;
+    const typing = /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName);
+    if (e.key === 'Enter' && typing && S.screen === 'teams') { e.preventDefault(); return next(); }
+    if (typing) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); return toggleFs(); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === 'Enter' && !(document.activeElement && document.activeElement.closest('button')))) {
+      e.preventDefault();
+      if (S.screen === 'start') { if (hasProgress()) return resume(); openTeams(); return next(); }
+      if (S.screen === 'end') return undefined;
+      return next();
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); if (S.screen === 'round' && S.idx === 0) openTeams(); return back(); }
+    if ((e.key === 'p' || e.key === 'P') && clip) { e.preventDefault(); clip.play(); }
+  });
+
+  // Na verversen eerst het startscherm, met "Verder met de quiz" naar het scherm waar je was.
+  if (S.screen !== 'start' && S.teams.length) { S.pending = S.screen; S.screen = 'start'; }
+  if (S.screen === 'teams' && !S.draft) openTeams();
+  render();
+
+  window.__kerstquiz = { state: () => S, flat, MAX };
+  }
+})();
+</script>
+</body>
+</html>
