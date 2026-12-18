@@ -93,6 +93,130 @@
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 })();
 </script>
+<script>/* Kerstmuziek op het presentatiescherm (wachtkamer, tussenstanden, einduitslag) + bediening voor de quizmaster.
+ * Muziek alleen in rustmomenten; zachtjes weg zodra een vraag begint. Bediening via BroadcastChannel (zelfde browser). */
+(function () {
+  var PLAYLIST = [
+    { id: 'E8gmARGvPlI', t: 'Last Christmas' },
+    { id: 'yXQViqx6GMY', t: 'All I Want for Christmas Is You' },
+    { id: 'czhZbqpyBm8', t: 'Driving Home for Christmas' },
+    { id: 'ZeyHl1tQeaQ', t: 'Merry Christmas Everyone' },
+    { id: 'QJ5DOWPGxwg', t: "It's Beginning to Look a Lot Like Christmas" }
+  ];
+  var CALM = { lobby: 1, scoreboard: 1, finished: 1 };
+  var route = function () { var m = /^#\/(screen|host)\/([A-Za-z0-9]+)/.exec(location.hash); return m ? { kind: m[1], code: m[2].toUpperCase() } : null; };
+  var started = false;
+  function init() { var r0 = route(); if (!r0 || started) return; started = true; run(r0); }
+  window.addEventListener('hashchange', init);
+  setInterval(init, 1000); // de router wijzigt de hash via pushState (geen hashchange)
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  function run(r) {
+  var ch = 'BroadcastChannel' in window ? new BroadcastChannel('kq-bgm-' + r.code) : null;
+  var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+
+  if (r.kind === 'host') return hostPanel();
+
+  /* ---------- Presentatiescherm ---------- */
+  var player = null, ready = false, idx = 0, cur = 0, target = 0, fadeT = null, revealedTimer = null;
+  var vol = Number(store('kq-bgm-vol') || 40), enabled = store('kq-bgm-on') !== '0', calm = false, unlocked = false;
+  window.__kqBgm = { log: [] };
+  var log = function (x) { window.__kqBgm.log.push(x); };
+  function apply() {
+    var want = enabled && calm && unlocked;
+    target = want ? vol : 0;
+    if (want && ready && player.getPlayerState() !== 1) { try { player.setVolume(cur); player.playVideo(); } catch (e) {} }
+    clearInterval(fadeT);
+    fadeT = setInterval(function () {
+      if (!ready) return;
+      var step = cur < target ? 3 : 6; // sneller weg dan erin
+      cur = Math.abs(target - cur) <= step ? target : cur + (cur < target ? step : -step);
+      try { player.setVolume(cur); } catch (e) {}
+      if (cur === target) { clearInterval(fadeT); if (target === 0) try { player.pauseVideo(); } catch (e) {} }
+    }, 100);
+    broadcast();
+  }
+  function broadcast() { if (ch) ch.postMessage({ type: 'status', title: PLAYLIST[idx].t, on: enabled, playing: enabled && calm && unlocked, calm: calm, vol: vol, unlocked: unlocked }); }
+  function next() { idx = (idx + 1) % PLAYLIST.length; log('next:' + PLAYLIST[idx].id); if (ready) { player.loadVideoById(PLAYLIST[idx].id); player.setVolume(cur); if (!(enabled && calm && unlocked)) setTimeout(function () { try { player.pauseVideo(); } catch (e) {} }, 400); } broadcast(); }
+  function setPhase(state) {
+    var s = state && state.session; if (!s) return;
+    var isCalm = !!CALM[s.phase] || !!s.show_scoreboard;
+    clearTimeout(revealedTimer);
+    if (!isCalm && s.phase === 'revealed' && !(state.question && state.question.youtube)) {
+      revealedTimer = setTimeout(function () { calm = true; log('calm:pause'); apply(); }, 12000); // langere pauze na het antwoord
+    }
+    if (isCalm !== calm) { calm = isCalm; log((calm ? 'calm:' : 'stop:') + s.phase); apply(); }
+  }
+  // De engine haalt de status op via get_public_state: lees mee, verander niets.
+  var f = window.fetch;
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : input.url;
+    var p = f(input, init);
+    if (/\/rpc\/get_public_state/.test(url)) p.then(function (res) { res.clone().json().then(setPhase, function () {}); }, function () {});
+    return p;
+  };
+  function unlock() { if (unlocked) return; unlocked = true; log('unlocked'); apply(); }
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
+  if (ch) ch.onmessage = function (e) {
+    var m = e.data || {};
+    if (m.type === 'cmd') {
+      if (m.cmd === 'play') { enabled = true; store('kq-bgm-on', '1'); }
+      if (m.cmd === 'pause') { enabled = false; store('kq-bgm-on', '0'); }
+      if (m.cmd === 'next') next();
+      if (m.cmd === 'vol') { vol = Math.max(0, Math.min(100, Number(m.v) || 0)); store('kq-bgm-vol', String(vol)); }
+      log('cmd:' + m.cmd); apply();
+    }
+    if (m.type === 'hello') broadcast();
+  };
+  function make() {
+    var host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:0;bottom:0;width:200px;height:113px;opacity:0;pointer-events:none;z-index:-1';
+    var el = document.createElement('div'); host.appendChild(el); document.body.appendChild(host);
+    player = new YT.Player(el, {
+      width: '200', height: '113', videoId: PLAYLIST[idx].id,
+      playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1 },
+      events: {
+        onReady: function () { ready = true; player.setVolume(0); log('ready'); apply(); },
+        onStateChange: function (e) { if (e.data === 0) next(); },
+        onError: function (e) { log('error:' + e.data + ':' + PLAYLIST[idx].id); next(); }
+      }
+    });
+  }
+  function boot() {
+    if (window.YT && window.YT.Player) return make();
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (prev) prev(); make(); };
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+      var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true; document.head.appendChild(s);
+    }
+  }
+  boot();
+  setInterval(broadcast, 3000);
+
+  /* ---------- Bediening bij de quizmaster ---------- */
+  function hostPanel() {
+    var box = document.createElement('div'); box.id = 'kq-bgm';
+    box.innerHTML = '<p class="kq-bgm__t">Kerstmuziek op de tv</p><p class="kq-bgm__s">Wachten op presentatiescherm…</p>' +
+      '<div class="kq-bgm__b"><button data-c="play" title="Muziek aan">▶</button><button data-c="pause" title="Muziek uit">❚❚</button><button data-c="next" title="Volgend nummer">⏭</button>' +
+      '<input type="range" min="0" max="100" step="5" aria-label="Volume kerstmuziek"></div>' +
+      '<p class="kq-bgm__h">Speelt vanzelf in de lobby, bij tussenstanden en de uitslag. Stopt zacht zodra een vraag begint.</p>';
+    document.body.appendChild(box);
+    var s = box.querySelector('.kq-bgm__s'), range = box.querySelector('input');
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b && ch) ch.postMessage({ type: 'cmd', cmd: b.dataset.c }); });
+    range.addEventListener('input', function () { if (ch) ch.postMessage({ type: 'cmd', cmd: 'vol', v: range.value }); });
+    if (!ch) { s.textContent = 'Deze browser ondersteunt de bediening niet.'; return; }
+    ch.onmessage = function (e) {
+      var m = e.data || {}; if (m.type !== 'status') return;
+      s.textContent = !m.unlocked ? 'Klik één keer op het presentatiescherm om geluid toe te staan.'
+        : !m.on ? 'Uit · ' + m.title : m.playing ? '♪ ' + m.title : 'Pauze tijdens de vraag · ' + m.title;
+      if (document.activeElement !== range) range.value = m.vol;
+    };
+    ch.postMessage({ type: 'hello' });
+    setInterval(function () { ch.postMessage({ type: 'hello' }); }, 5000);
+  }
+  }
+})();
+</script>
 <script type="module" crossorigin>function Tg(e,t){for(var n=0;n<t.length;n++){const r=t[n];if(typeof r!="string"&&!Array.isArray(r)){for(const s in r)if(s!=="default"&&!(s in e)){const i=Object.getOwnPropertyDescriptor(r,s);i&&Object.defineProperty(e,s,i.get?i:{enumerable:!0,get:()=>r[s]})}}}return Object.freeze(Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}))}(function(){const t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreload"))return;for(const s of document.querySelectorAll('link[rel="modulepreload"]'))r(s);new MutationObserver(s=>{for(const i of s)if(i.type==="childList")for(const o of i.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&r(o)}).observe(document,{childList:!0,subtree:!0});function n(s){const i={};return s.integrity&&(i.integrity=s.integrity),s.referrerPolicy&&(i.referrerPolicy=s.referrerPolicy),s.crossOrigin==="use-credentials"?i.credentials="include":s.crossOrigin==="anonymous"?i.credentials="omit":i.credentials="same-origin",i}function r(s){if(s.ep)return;s.ep=!0;const i=n(s);fetch(s.href,i)}})();function Ng(e){return e&&e.__esModule&&Object.prototype.hasOwnProperty.call(e,"default")?e.default:e}var ef={exports:{}},Vo={},tf={exports:{}},V={};/**
  * @license React
  * react.production.min.js
@@ -225,6 +349,12 @@ html .answer{color:#202020}
 html .modal,html .confirm{background:rgba(32,32,32,.45)}
 html .toast{color:#F4EEE4}
 html a[href$="#/beheer"]{display:none}
+#kq-bgm{position:fixed;right:16px;bottom:64px;z-index:30;width:260px;background:#FBF8F3;border:1px solid #DCD3C5;border-radius:14px;padding:12px 14px;font-family:var(--font);color:#202020;font-size:14px}
+#kq-bgm p{margin:0}#kq-bgm .kq-bgm__t{font-weight:800;margin-bottom:4px}#kq-bgm .kq-bgm__s{color:#5F5952;min-height:2.6em;font-size:13px}
+#kq-bgm .kq-bgm__b{display:flex;gap:6px;align-items:center;margin:8px 0}
+#kq-bgm button{border:0;border-radius:999px;background:#234337;color:#F4EEE4;width:38px;height:38px;cursor:pointer;font-size:14px}
+#kq-bgm input{flex:1;min-width:0;accent-color:#8D242B}#kq-bgm .kq-bgm__h{font-size:12px;color:#5F5952}
+@media (max-width:900px){#kq-bgm{position:static;width:auto;margin:12px}}
 </style>
 </head>
   <body>
